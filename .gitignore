@@ -1,0 +1,6 @@
+# Gerado por: node build.js
+paradigma.html
+ref.json
+__pycache__/
+node_modules/
+.env*
