@@ -1,5 +1,5 @@
 # Gerado por: node build.js
-paradigma.html
+dist/
 ref.json
 __pycache__/
 node_modules/

@@ -1,6 +1,8 @@
-# Paradigma: avaliação de imóveis
+# SANCAvalia: avaliação de imóveis
 
-Gere o programa com `node build.js` (o arquivo gerado não fica no repositório). Depois abra `paradigma.html` com duplo clique (Chrome, Edge, Firefox ou Safari atuais). Não precisa instalar nem de internet; sem internet, apenas a fonte do texto muda. Os dados ficam no navegador; use "Salvar arquivo" para ter cópia.
+`node build.js` gera a pasta `dist/` (fora do repositório): `index.html` é a página de entrada e `app.html` é o programa inteiro em um arquivo, que também abre com duplo clique e sem internet. Os dados ficam no navegador; use "Salvar" para ter cópia.
+
+O site é montado e enviado ao GitHub Pages por `.github/workflows/pages.yml` a cada envio para a `main`. É preciso ativar uma vez em Settings > Pages > Source: GitHub Actions.
 
 ## O que faz
 - Regressão linear múltipla com 14 transformações, pesquisa padrão, ampla, completa, escolhida ou dirigida, e os 50 melhores modelos.
@@ -12,7 +14,7 @@ Gere o programa com `node build.js` (o arquivo gerado não fica no repositório)
 
 ## Desenvolvimento
 - `src/engine.js`: cálculos, sem dependências. `src/files.js`: XLSX, CSV e DOCX. `src/charts.js`: gráficos. `src/app.js`: interface.
-- `node build.js` gera `paradigma.html`.
+- `site/`: página de entrada e imagens. `node build.js` gera `dist/`.
 - `node test/engine.test.js` confere o motor com os dois relatórios do Infer 32.
 - `python3 test/ref.py > ref.json && node test/engine.test.js ref.json` confere também com scipy e statsmodels.
 

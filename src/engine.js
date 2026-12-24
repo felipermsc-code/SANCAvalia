@@ -1,4 +1,4 @@
-/* Paradigma: motor estatístico. Puro, sem DOM; roda no navegador e no Node. */
+/* SANCAvalia: motor estatístico. Puro, sem DOM; roda no navegador e no Node. */
 const Engine = (() => {
   'use strict';
   /* ---------- distribuições ---------- */
