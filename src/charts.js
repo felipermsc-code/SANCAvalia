@@ -14,7 +14,7 @@ const Charts = (() => {
     g += `<path d="M${L} ${H - B}H${W - R}" stroke="var(--axis)"/>`; if (o.xl) g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${esc(o.xl)}</text>`; if (o.yl) g += `<text transform="translate(12 ${(H - B + Tp) / 2}) rotate(-90)" text-anchor="middle">${esc(o.yl)}</text>`;
     return { g, X, Y, L, R, B, Tp, x0, x1, y0, y1 };
   }
-  const svg = (b, t, h = H) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(t)}" font-family="Red Hat Text,Arial,sans-serif" font-size="12" fill="var(--mute)">${b}</svg>`;
+  const svg = (b, t, h = H) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(t)}" font-family="-apple-system,Inter,Arial,sans-serif" font-size="12" fill="var(--mute)">${b}</svg>`;
   const ext = a => [Math.min(...a), Math.max(...a)];
   /** pts: [{x,y,id,t,hot}]; o.lines: [{p:[[x,y]..],c,d}], o.band: [[x,lo,hi]] */
   function scatter(pts, o) {
@@ -49,7 +49,7 @@ const Charts = (() => {
     [...p].sort((a, c) => Math.abs(c.e) - Math.abs(a.e)).forEach(q => b += `<circle class="pt" data-row="${esc(q.id)}" data-t="${esc(q.t)}" cx="${X(q.lon).toFixed(1)}" cy="${Y(q.lat).toFixed(1)}" r="${(5 + 9 * Math.abs(q.e) / mx).toFixed(1)}" fill="var(${q.e < 0 ? '--neg' : '--c1'})" fill-opacity=".78" stroke="var(--bg)" stroke-width="1.5"/>`); if (o.mark) b += `<path d="M${X(o.mark[1])} ${Y(o.mark[0]) - 10}l9 10-9 10-9-10z" fill="var(--hot)" stroke="var(--bg)" stroke-width="2" data-t="Imóvel avaliando"/>`;
     const km = sp * (W / 4) * 111.32, st = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 500].filter(v => v <= km).pop() || .05, px = st / 111.32 / sp; b += `<path d="M16 ${HH - 16}h${px}" stroke="var(--ink)" stroke-width="2"/><text x="16" y="${HH - 22}" fill="var(--ink)">${ab(st, st)} km</text><text x="${W - 22}" y="22" fill="var(--ink)" font-weight="700">N</text><path d="M${W - 18} 28v14m-4-10 4-5 4 5" stroke="var(--ink)" fill="none"/>`; return svg(b, 'Mapa dos resíduos', HH);
   }
-  const LIGHT = { '--bg': '#ffffff', '--ink': '#111a30', '--mute': '#4c566d', '--grid': '#e3e6ee', '--axis': '#8b93a7', '--c1': '#257de0', '--hot': '#d10f59', '--neg': '#ec4647', '--mid': '#efefef', '--soft': '#f3f4f8' };
+  const LIGHT = { '--bg': '#ffffff', '--ink': '#1d1d1f', '--mute': '#6e6e73', '--grid': '#e8e8ed', '--axis': '#a1a1a6', '--c1': '#257de0', '--hot': '#d10f59', '--neg': '#ec4647', '--mid': '#efefef', '--soft': '#f5f5f7' };
   const hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
   function solid(s) {
     s = s.replace(/var\((--[a-z0-9]+)\)/g, (_, k) => LIGHT[k] || '#000').replace(/color-mix\(in srgb, (#\w{6}) (\d+)%, (#\w{6})\)/g, (_, a, p, b) => { const A = hex(a), B = hex(b); return 'rgb(' + A.map((v, i) => Math.round(v * p / 100 + B[i] * (1 - p / 100))) + ')'; });
