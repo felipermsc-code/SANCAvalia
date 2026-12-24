@@ -56,7 +56,7 @@ const Engine = (() => {
     let s = Q[k - 1][k - 1]; for (let i = 1; i <= n; i++) s = s * i / n;
     return Math.min(1, s);
   }
-  const ksCrit = (a, n) => root(d => 1 - ksCdf(d, n) - a, 1e-6, 1 - 1e-9);
+  const ksMem = {}, ksCrit = (a, n) => ksMem[a+'|'+n] ??= root(d => 1 - ksCdf(d, n) - a, 1e-6, 1 - 1e-9);
 
   /* ---------- álgebra ---------- */
   function cholesky(A) {

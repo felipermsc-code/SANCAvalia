@@ -10,6 +10,7 @@ O site é montado e enviado ao GitHub Pages por `.github/workflows/pages.yml` a 
 - Variáveis numéricas, qualitativas, dicotômicas, datas, textos e equações.
 - Testes do Infer 32 e mais: Shapiro-Wilk, Breusch-Pagan, VIF, erros robustos HC3, validação cruzada, Durbin-Watson exato e Moran.
 - Graus de fundamentação e precisão da NBR 14653-2:2011, extrapolação, micronumerosidade e campo de arbítrio.
+- Sugestões: simula modelos alternativos e a retirada de dados suspeitos, compara antes e depois e mostra o que falta para o próximo grau. O valor estimado não entra no critério.
 - Importa XLSX e CSV; gera laudo em Word, HTML ou PDF (pela impressão).
 
 ## Desenvolvimento
