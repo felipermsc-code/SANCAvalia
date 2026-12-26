@@ -293,9 +293,12 @@ const Engine = (() => {
     return { top, tested, total, quick };
   }
 
-  /* ---------- NBR 14653-2 (2011) ---------- */
+  /* ---------- NBR 14653-2 (2011) e, para regressão em imóveis rurais, NBR 14653-3 (2019) ----------
+     rural: transcrição das Tabelas 2 e 3 da parte 3 em um laudo; conferir com o texto da ABNT. A transcrição não traz o
+     percentual da extrapolação no Grau I; aqui vale o mesmo limite do Grau II, por prudência. */
   const NORMA = {
-    reg: { nA: [6, 4, 3], sig: [.10, .20, .30], F: [.01, .02, .05], hi: 2, lo: .5, front: [0, .15, .20], pts: [16, 10, 6] },
+    reg: { nA: [6, 4, 3], sig: [.10, .20, .30], F: [.01, .02, .05], hi: 2, lo: .5, front: [0, .15, .20], pts: [16, 10, 6], obr: [1, 3, 4, 5] },
+    rural: { nA: [4, 3, 2], sig: [.10, .20, .30], F: [.01, .02, .05], hi: 2, lo: .5, front: [0, .20, .20], pts: [15, 9, 6], obr: [1, 4, 5] },
     fat: { n: [12, 5, 3], int: [[.8, 1.25], [.5, 2], [.4, 2.5]], pts: [10, 6, 4] },
     prec: [30, 40, 50], arb: .15
   };
@@ -308,8 +311,8 @@ const Engine = (() => {
     return { tot, g, mn };
   }
   /** extrapolação segundo o item 4 da Tabela 1. kinds: 'num' | 'dic' | 'qual' */
-  function extrap(M, x, kinds, mode) {
-    const N = NORMA.reg, v0 = predict(M, x, .8, mode)?.v, cl = x.slice(), rows = x.map((v, j) => {
+  function extrap(M, x, kinds, mode, N = NORMA.reg) {
+    const v0 = predict(M, x, .8, mode)?.v, cl = x.slice(), rows = x.map((v, j) => {
       const c = M.d.X.map(r => r[j]), lo = Math.min(...c), hi = Math.max(...c), out = v > hi || v < lo, r = { name: M.names[j], v, lo, hi, out };
       if (out) { const f = v > hi ? hi : lo; cl[j] = f; const w = x.slice(); w[j] = f; const vf = predict(M, w, .8, mode)?.v; r.vf = vf; r.dv = Math.abs(v0 / vf - 1); r.pc = v > hi ? v / hi - 1 : 1 - v / lo; r.lim = kinds[j] === 'num' && (v > hi ? v <= hi * N.hi : v >= lo * N.lo); }
       return r;
@@ -318,21 +321,21 @@ const Engine = (() => {
     return { rows, g, tot, n: o.length };
   }
   /** micronumerosidade (Anexo A): dados por estado de variáveis dicotômicas/qualitativas */
-  function micro(M, kinds, labels) {
+  function micro(M, kinds, labels, N = NORMA.reg) {
     const n = M.n, need = n <= 30 ? 3 : n <= 100 ? Math.ceil(.1 * n) : 10, out = [];
     M.names.forEach((nm, j) => { if (kinds[j] === 'num') return; const c = {}; M.d.X.forEach(r => c[r[j]] = (c[r[j]] || 0) + 1); Object.entries(c).forEach(([v, q]) => out.push({ name: nm, v: labels?.[j]?.(+v) ?? v, q, ok: q >= need })); });
-    return { need, rows: out, ok: out.every(r => r.ok), nmin: 3 * (M.k + 1), okn: n >= 3 * (M.k + 1) };
+    return { need, rows: out, ok: out.every(r => r.ok), nk: N.nA[2], nmin: N.nA[2] * (M.k + 1), okn: n >= N.nA[2] * (M.k + 1) };
   }
-  function grauReg(M, ex, i1, i3) {
-    const N = NORMA.reg, a = Math.max(...M.reg.map(r => r.p)), k1 = M.k + 1, ge = (x, y) => x >= y, le = (x, y) => x <= y;
+  function grauReg(M, ex, i1, i3, N = NORMA.reg) {
+    const a = Math.max(...M.reg.map(r => r.p)), k1 = M.k + 1, ge = (x, y) => x >= y, le = (x, y) => x <= y;
     const its = [
       { t: 'Caracterização do imóvel avaliando', v: ['Situação paradigma', 'Completa quanto às variáveis utilizadas no modelo', 'Completa quanto a todas as variáveis analisadas'][i1 - 1], g: i1 },
-      { t: 'Quantidade mínima de dados efetivamente utilizados', v: `${M.n} dados (III: ${6 * k1}, II: ${4 * k1}, I: ${3 * k1})`, g: by(M.n, N.nA.map(q => q * k1), ge) },
-      { t: 'Identificação dos dados de mercado', v: ['Dados e variáveis efetivamente utilizados', 'Todos os dados e variáveis analisados', 'Todos os dados, com foto e características observadas no local pelo autor'][i3 - 1], g: i3 },
+      { t: 'Quantidade mínima de dados efetivamente utilizados', v: `${M.n} dados (III: ${N.nA[0] * k1}, II: ${N.nA[1] * k1}, I: ${N.nA[2] * k1})`, g: by(M.n, N.nA.map(q => q * k1), ge) },
+      { t: 'Identificação dos dados de mercado', v: ['Dados e variáveis efetivamente utilizados', 'Todos os dados e variáveis analisados', N === NORMA.rural ? 'Todos os dados e variáveis analisados, com foto' : 'Todos os dados, com foto e características observadas no local pelo autor'][i3 - 1], g: i3 },
       { t: 'Extrapolação', v: !ex ? 'Preencha o imóvel avaliando' : ex.n ? `${ex.n} variável(is) fora da amostra; efeito de ${(100 * ex.tot).toFixed(1).replace('.', ',')}% no valor` : 'Não há', g: ex ? ex.g : 0 },
       { t: 'Significância dos regressores (soma das duas caudas)', v: `maior: ${a < 1e-4 ? '< 0,01' : (100 * a).toFixed(2).replace('.', ',')}% (III: 10%, II: 20%, I: 30%)`, g: by(a, N.sig, le) },
       { t: 'Significância do modelo (F de Snedecor)', v: `${M.Fp < 1e-5 ? '< 0,001' : (100 * M.Fp).toFixed(3).replace('.', ',')}% (III: 1%, II: 2%, I: 5%)`, g: by(M.Fp, N.F, le) }];
-    return { its, ...enquadra(its, [1, 3, 4, 5], N.pts), pts: N.pts };
+    return { its, ...enquadra(its, N.obr, N.pts), pts: N.pts, obr: N.obr };
   }
 
   /* ---------- tratamento por fatores (estatística descritiva) ---------- */
@@ -357,7 +360,28 @@ const Engine = (() => {
       { t: 'Quantidade mínima de dados efetivamente utilizados', v: `${R.n} dados (III: 12, II: 5, I: 3)`, g: by(R.n, N.n, (a, b) => a >= b) },
       { t: 'Identificação dos dados de mercado', v: ['Características dos dados correspondentes aos fatores utilizados', 'Características de todos os dados analisados', 'Todos os dados, com foto e características observadas pelo autor'][i3 - 1], g: i3 },
       { t: 'Intervalo admissível de ajuste (cada fator e o conjunto)', v: `${f(lo)} a ${f(hi)} (III: 0,80–1,25; II: 0,50–2,00; I: 0,40–2,50${R.n < 5 ? '; com menos de 5 dados: 0,80–1,25' : ''})`, g }];
-    return { its, ...enquadra(its, [1, 3], N.pts), pts: N.pts };
+    return { its, ...enquadra(its, [1, 3], N.pts), pts: N.pts, obr: [1, 3] };
+  }
+
+  /* ---------- servidão de passagem aérea de linha de transmissão ----------
+     Equação e pesos de Cláudio Souza Alves (COBREAP XVI), transcritos de um laudo; conferir com o trabalho original. */
+  const ALVES = [
+    ['topo', 'Topografia', ['Escarpada', 'Acidentada', 'Ondulada', 'Plana']],
+    ['regiao', 'Região', ['Rural', 'Suburbana', 'Expansão urbana', 'Urbana']],
+    ['tipo', 'Tipo de propriedade', ['Latifúndio', 'Minifúndio', 'Fazenda', 'Sítio', 'Chácara', 'Lote']],
+    ['posic', 'Posição da faixa', ['Canto (fundo)', 'Canto (frente)', 'Lateral', 'Transversal', 'Longitudinal', 'Diagonal', 'Transversal (meio)', 'Longitudinal (meio)', 'Frontal parcial', 'Frontal']],
+    ['torres', 'Torres no imóvel', ['Nenhuma', '1', '2 a 3', '4 a 5', '6 a 7', '8 a 9', '10 a 12', '13 a 15', '16 a 25', '26 a 35', 'Mais de 35'], 0],
+    ['acesso', 'Acesso', ['Péssimo', 'Ruim', 'Regular', 'Bom', 'Ótimo']],
+    ['uso', 'Uso do solo', ['Pasto nativo', 'Pasto artificial', 'Cultura temporária', 'Floresta nativa', 'Cultura permanente, erradicação parcial', 'Cultura permanente, erradicação total', 'Reflorestamento ou cana-de-açúcar', 'Lazer ou construção']],
+    ['aptidao', 'Aptidão agrícola', ['Inapta', 'Restrita', 'Regular', 'Boa', 'Ótima']],
+    ['benf', 'Benfeitorias atingidas', ['Agropecuária', 'Residencial', 'Comercial', 'Industrial', 'Residencial e agropecuária', 'Residencial e comercial', 'Residencial e industrial', 'Comercial e agropecuária', 'Industrial e agropecuária', 'Comercial e industrial']],
+    ['superf', 'Superfície', ['Seca', 'Brejosa', 'Rochosa', 'Alagada']]
+  ];
+  const pesoArea = pct => 1 + [2, 4, 8, 16, 32, 64, 80].filter(q => pct >= q).length;
+  const alves = w => 46.431 + 5.0875 * w.area - 11.5 / w.regiao + 6.4932 / w.tipo + 1.2112 * w.acesso - .3957 * w.torres - 7.964 * L(w.topo) + 3.0655 * w.posic + 6.0125 / w.uso - 26.21 / w.aptidao + .5562 * w.arb - 7.8063 / w.benf - 2.9437 * w.superf;
+  /** v: valor por unidade de área; at: área total; af: área da faixa; cs e pr em %. Arredonda como se escreve no laudo, para a conta poder ser refeita à mão. */
+  function servidao({ v, at, af, cs, pr }) {
+    const rd = (x, n) => Math.round((x + Number.EPSILON) * 10 ** n) / 10 ** n; v = rd(v, 2); cs = rd(cs, 3); pr = rd(pr, 3); const ar = rd(at - af, 4), v1 = rd(v * cs / 100 * af, 2), v2 = rd(v * pr / 100 * ar, 2); return { v, at, af, ar, cs, pr, v1, v2, vt: rd(v1 + v2, 2) };
   }
   /* I de Moran dos resíduos, pesos 1/d, p por permutação (semente fixa) */
   function moran(lat, lon, e) {
@@ -380,6 +404,6 @@ const Engine = (() => {
     const at = () => { const t = tk[i++]; if (!t) throw Error('Equação incompleta'); if (t.n !== undefined) return () => t.n; if (t.v) { vars.push(t.v); return e => e(t.v); } if (t.f) { const f = Object.hasOwn(FN, t.f) ? FN[t.f] : null; if (!f) throw Error('Função desconhecida: ' + t.f); if (!is('(')) throw Error('Falta "(" após ' + t.f); i++; const a = []; if (!is(')')) { a.push(ex()); while (is(';')) { i++; a.push(ex()); } } if (!is(')')) throw Error('Falta ")"'); i++; return e => f(...a.map(q => q(e))); } if (t.o === '(') { const a = ex(); if (!is(')')) throw Error('Falta ")"'); i++; return a; } throw Error('Sinal fora de lugar: ' + t.o); };
     if (!tk.length) throw Error('Equação vazia'); const f = ex(); if (i < tk.length) throw Error('Sobra texto no fim da equação'); return { f, vars };
   }
-  return { T, TK, PADRAO, NORMA, roman, fit, predict, sens, search, extrap, micro, grauReg, precisao, fatores, grauFat, saneia, moran, dist, compile, basic, mean, sd, quant, corr, col, tP2, tInv2, fSf, fInv, normCdf, normSf, normInv, chiSf, ksCrit, ksCdf, shapiro, dwP };
+  return { T, TK, PADRAO, NORMA, roman, fit, predict, sens, search, extrap, micro, grauReg, precisao, fatores, grauFat, saneia, ALVES, pesoArea, alves, servidao, moran, dist, compile, basic, mean, sd, quant, corr, col, tP2, tInv2, fSf, fInv, normCdf, normSf, normInv, chiSf, ksCrit, ksCdf, shapiro, dwP };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
