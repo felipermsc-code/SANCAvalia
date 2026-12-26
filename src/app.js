@@ -4,7 +4,7 @@
   const sup = n => String(n).replace(/[-\d]/g, c => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
   const sg = (x, d = 5) => { if (x === null || x === undefined || !isFinite(x)) return '–'; const a = Math.abs(x); if (a && (a >= 1e9 || a < 1e-4)) { const e = Math.floor(Math.log10(a)); return nf(x / 10 ** e, 3) + '×10' + sup(e); } return x.toLocaleString('pt-BR', { maximumSignificantDigits: Math.max(d, a >= 1 ? Math.floor(Math.log10(a)) + 1 : d) }); };
   const f2 = (x, d = 2) => isFinite(x) ? nf(x, d) : '–', pc = (x, d = 2) => isFinite(x) ? nf(x, d) + '%' : '–', pp = p => !isFinite(p) ? '–' : p < 1e-5 ? '< 0,001%' : pc(100 * p, p < .001 ? 4 : 2);
-  const DEF = { conf: .8, ksA: .1, corrA: .1, out: 2, crit: 'dp', lim: 2, est: 'mediana', i1: 2, i3: 2, adj: 0, just: '', total: '', round: true, areaT: '', norma: '2', sv: false, svA: '', svF: '', svM: 'inf', svC: '', svQ: 'inf', svR: '', svArb: 0 };
+  const DEF = { conf: .8, ksA: .1, corrA: .1, out: 2, crit: 'dp', lim: 2, est: 'mediana', i1: 2, i3: 2, adj: 0, just: '', total: '', round: true, areaT: '', norma: '2', sv: false, svA: '', svF: '', svM: 'inf', svC: '', svQ: 'inf', svR: '', svArb: 0, ...Object.fromEntries(Engine.ALVES.map(q => ['sv_' + q[0], ''])) };
   const nReg = p => Engine.NORMA[p.cfg.norma === '3' ? 'rural' : 'reg'], nNome = p => p.mode === 'reg' && p.cfg.norma === '3' ? 'NBR 14653-3:2019' : 'NBR 14653-2:2011';
   const TIPOS = { num: 'Numérica', qual: 'Qualitativa', dic: 'Dicotômica', eq: 'Equação', data: 'Data', txt: 'Texto' };
   let DB, tab = 'inicio', dt = 'pres', rt = 'proj', hist = [], fut = [], job = null, cache = {}, sortM = null, hv = [], bankQ = '', bankS = new Set(), inFrame = !!self.claude?.use;
